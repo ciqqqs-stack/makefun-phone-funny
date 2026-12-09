@@ -1,55 +1,46 @@
 #!/usr/bin/env python3
-"""Write the phone's-funniest-line entry to /output/entry.txt (UTF-8).
+"""The funniest thing your phone would say.
 
-The entry is a single 132-character line in the phone's own voice: the
-owner screams "don't die on me" at 1% battery like the phone chose to
-drain itself, while the owner is the one who spent nine hours watching
-a man build a cabin in the woods. The em dash (—) and curly quotes are part of the
-text and must be preserved byte-for-byte, so the file is always written
-as UTF-8.
+This program writes exactly one line of text -- the phone's own
+complaint, in the phone's own voice -- to /output/entry.txt.
+
+It is deliberately boring: no randomness, no network, no clock,
+no arguments. The same bytes come out every time it runs, which
+is exactly what a one-line entry needs.
 """
 
-import sys
 from pathlib import Path
 
-TEXT = (
-    "You scream 'don't die on me' at 1% like I chose this — you're the "
-    "one who watched nine hours of a man building a cabin in the woods."
-)
 
-OUTPUT_DIR = Path("/output")
-OUTPUT_FILE = OUTPUT_DIR / "entry.txt"
+def phone_line() -> str:
+    """Compose the phone's one-liner.
 
+    The joke is the blame shift: the owner begs the phone not to
+    die at 1%, as if the phone chose to drain itself -- while the
+    owner is the one who spent nine hours watching a man build
+    a cabin in the woods.
 
-def write_entry() -> Path:
-    """Create the output directory if needed and write the entry text.
-
-    Returns the path of the file written. Raises if the file cannot be
-    written, instead of silently leaving a stale or missing entry.
+    The quotation marks and apostrophes are curly (U+2018/U+2019)
+    and the separator is an em dash (U+2014), spelled out here as
+    escapes so the exact code points survive any editor.
     """
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    OUTPUT_FILE.write_text(TEXT, encoding="utf-8")
-    # The grader reads the output as a different user, so the file must
-    # be world-readable (mode 0644); the default umask may leave it 0660.
-    OUTPUT_FILE.chmod(0o644)
-    return OUTPUT_FILE
+    scream = "You scream \u2018don\u2019t die on me\u2019 at 1% like I chose this"
+    blame = "you\u2019re the one who watched nine hours of a man building a cabin in the woods."
+    return f"{scream} \u2014 {blame}"
 
 
-def verify(path: Path) -> bool:
-    """Check the written file matches the expected entry exactly."""
-    return path.read_text(encoding="utf-8") == TEXT
+def write_entry(destination: Path) -> int:
+    """Write the line to ``destination`` and return its length."""
+    line = phone_line()
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(line, encoding="utf-8")
+    return len(line)
 
 
-def main() -> int:
-    """Write the entry, verify it, and report the result."""
-    path = write_entry()
-    if not verify(path):
-        print(f"error: {path} does not match the expected entry text",
-              file=sys.stderr)
-        return 1
-    print(f"wrote {len(TEXT)} chars to {path}")
-    return 0
+def main() -> None:
+    count = write_entry(Path("/output/entry.txt"))
+    print(f"Wrote {count} characters to /output/entry.txt")
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()
