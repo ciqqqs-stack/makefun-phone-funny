@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Write the phone's-funniest-line entry to /output/entry.txt (UTF-8).
 
-The entry is a single 145-character line in the phone's own voice: the
+The entry is a single 132-character line in the phone's own voice: the
 owner screams "don't die on me" at 1% battery like the phone chose to
 drain itself, while the owner is the one who spent nine hours watching
-cabin-building videos. The em dash (—) and curly quotes are part of the
+a man build a cabin in the woods. The em dash (—) and curly quotes are part of the
 text and must be preserved byte-for-byte, so the file is always written
 as UTF-8.
 """
@@ -14,8 +14,7 @@ from pathlib import Path
 
 TEXT = (
     "You scream 'don't die on me' at 1% like I chose this — you're the "
-    "one who watched nine hours of videos about a guy building a cabin "
-    "in the woods."
+    "one who watched nine hours of a man building a cabin in the woods."
 )
 
 OUTPUT_DIR = Path("/output")
